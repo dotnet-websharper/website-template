@@ -83,6 +83,26 @@ jobs:
             git push
           fi
 
+      - name: Fetch wsconfig.schema.json from core
+        shell: bash
+        run: |
+          # Served at https://websharper.com/wsconfig.schema.json (the $schema of
+          # every wsconfig.json). Core's master is the source of truth; the
+          # committed copy is the fallback if the download or validation fails.
+          dest=WebSharperWebsite/Public/wsconfig.schema.json
+          url=https://raw.githubusercontent.com/dotnet-websharper/core/master/tools/wsconfig.schema.json
+          if curl -fsSL --retry 3 -o "$RUNNER_TEMP/wsconfig.schema.json" "$url" \
+             && node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$RUNNER_TEMP/wsconfig.schema.json"; then
+            cp "$RUNNER_TEMP/wsconfig.schema.json" "$dest"
+            if git diff --quiet -- "$dest"; then
+              echo "wsconfig.schema.json matches core master."
+            else
+              echo "::notice::wsconfig.schema.json updated from core master; the committed copy is behind."
+            fi
+          else
+            echo "::warning::Could not fetch wsconfig.schema.json from core; deploying the committed copy."
+          fi
+
       - name: Build project
         run: dotnet build -c Release
 

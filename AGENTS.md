@@ -24,6 +24,16 @@ dotnet build WebSharperWebsite/WebSharperWebsite.fsproj -c Release --no-incremen
   the bundle fails on `Styles/prism-override.css`.
 - Output lands in `WebSharperWebsite/bin/html/` (`*.html`, `Assets/`,
   `snippets/`, `Scripts/WebSharper/*.{js,css}`).
+- **Root-level files** go in `WebSharperWebsite/Public/` (listed in
+  `extra.files`); `esbuild.config.mjs` copies `build/Public/*` verbatim to the
+  site root. It holds `wsconfig.schema.json`, served at
+  `https://websharper.com/wsconfig.schema.json` — the `$schema` every
+  `wsconfig.json` references (issue #24). Core's `tools/wsconfig.schema.json`
+  (`master`) is the source of truth: the Pages workflow's "Fetch
+  wsconfig.schema.json from core" step downloads it before the build, so every
+  deploy ships core's current schema. The committed copy is only the fallback
+  (download/parse failure, local builds); the step logs a notice when it is
+  behind, so re-copy it then.
 - **Nested page routes** (e.g. `/blogs/article`) work: `esbuild.config.mjs` copies
   the generated `.html` pages from `build/` **recursively** (the copy filter must
   let directories through, or `cpSync` skips their contents — which is why a

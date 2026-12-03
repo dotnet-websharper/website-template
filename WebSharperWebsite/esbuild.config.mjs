@@ -37,6 +37,13 @@ cpSync('./build/', './bin/html/', {
 })
 cpSync('./build/Assets/', './bin/html/Assets/', { recursive: true });
 
+// Files served from the site root (e.g. `/wsconfig.schema.json`, the `$schema`
+// URL referenced by every `wsconfig.json`; source of truth: core's
+// `tools/wsconfig.schema.json`). Copied verbatim.
+if (existsSync('./build/Public/')) {
+    cpSync('./build/Public/', './bin/html/', { recursive: true });
+}
+
 // Article images live in the `blogs` submodule's `assets/` folder. Copy them to
 // `Assets/blog/` (a case-safe subfolder of the site's `Assets/`) and rewrite the
 // article URLs to match — a lowercase `assets/` would collide with `Assets/` on
